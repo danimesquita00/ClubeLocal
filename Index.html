@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubeLocal Brasil — Ofertas & Mini-Lojas Locais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" onclick="switchView('vitrine')">
+        <span class="brand-badge">CL</span>
+        <div>
+          <h1>ClubeLocal <span>Brasil</span></h1>
+          <small>Descontos reais & clubes locais</small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-view="vitrine" onclick="switchView('vitrine')">Vitrine</button>
+        <button class="tab-btn" data-view="vendedor" onclick="switchView('vendedor')">Área do Vendedor</button>
+        <button class="tab-btn" data-view="conta" onclick="switchView('conta')">Minha Conta</button>
+        <button class="tab-btn" data-view="admin" onclick="switchView('admin')">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="account-bar">
+    <div class="container account-bar-inner">
+      <span id="user-status-text">Visitante • Acesso 100% gratuito (R$ 0,00/mês)</span>
+      <button class="btn-outline-sm" onclick="switchView('conta')" id="btn-quick-login">Entrar / Google</button>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- ==================== VIEW: VITRINE (CLIENTE) ==================== -->
+    <section id="view-vitrine" class="view active">
+      <div class="hero-card">
+        <div class="hero-info">
+          <span class="pill-free">Cliente Grátis • R$ 0,00/mês</span>
+          <h2 id="store-display-name">Empório & Sabores da Praça</h2>
+          <p id="store-display-desc">Ofertas exclusivas para retirada no balcão ou agendamento local com código de 4 dígitos.</p>
+          <div class="store-meta">
+            <span id="store-display-address">📍 Av. Brasil, 450 - Centro</span>
+            <button class="btn-map" onclick="openStoreMap()">Abrir no Mapa</button>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-secondary" onclick="openQrModal()">QR Code da Loja</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Buscar produto, serviço ou desconto..." oninput="renderVitrine()" />
+        <select id="filter-type" onchange="renderVitrine()">
+          <option value="todos">Todos os itens</option>
+          <option value="Produto">Produtos</option>
+          <option value="Serviço">Serviços</option>
+        </select>
+      </div>
+
+      <div id="vitrine-grid" class="cards-grid"></div>
+
+      <!-- Avaliações da Loja -->
+      <div class="panel-box reviews-section">
+        <div class="section-header">
+          <h3>Avaliações de Clientes</h3>
+          <span id="avg-rating-badge" class="rating-badge">★ 5.0 (0)</span>
+        </div>
+
+        <form id="review-form" class="review-form" onsubmit="submitReview(event)">
+          <div class="form-row">
+            <input type="text" id="rev-name" placeholder="Seu nome" required />
+            <select id="rev-stars" required>
+              <option value="5">★★★★★ (5 estrelas)</option>
+              <option value="4">★★★★☆ (4 estrelas)</option>
+              <option value="3">★★★☆☆ (3 estrelas)</option>
+              <option value="2">★★☆☆☆ (2 estrelas)</option>
+              <option value="1">★☆☆☆☆ (1 estrela)</option>
+            </select>
+          </div>
+          <textarea id="rev-comment" rows="2" placeholder="Conte como foi seu atendimento ou retirada..." required></textarea>
+          <div class="form-row align-center">
+            <label class="file-label">
+              📷 Foto opcional
+              <input type="file" id="rev-photo" accept="image/*" />
+            </label>
+            <button type="submit" class="btn-primary">Publicar Avaliação</button>
+          </div>
+        </form>
+
+        <div id="reviews-list" class="reviews-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ÁREA DO VENDEDOR ==================== -->
+    <section id="view-vendedor" class="view">
+      <div class="plans-banner">
+        <div class="plan-card" id="plan-card-free">
+          <span class="badge-plan">Plano Inicial</span>
+          <h3>Gratuito — R$ 0,00/mês</h3>
+          <p>Publique ofertas e receba até <strong>10 assinantes/pedidos ativos</strong> por plano.</p>
+          <button class="btn-outline-sm" onclick="setSellerPlan('free')">Usar Plano Gratuito</button>
+        </div>
+        <div class="plan-card partner" id="plan-card-partner">
+          <span class="badge-plan gold">Recomendado</span>
+          <h3>Plano Parceiro — R$ 49,90/mês</h3>
+          <p><strong>Assinantes ilimitados</strong>, destaque na vitrine e QR Code personalizado.</p>
+          <button class="btn-primary" onclick="setSellerPlan('partner')">Ativar Parceiro</button>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <!-- Configurar Mini-Loja -->
+        <div class="panel-box">
+          <h3>Dados da Mini-Loja</h3>
+          <form onsubmit="saveStoreSettings(event)" class="stack-form">
+            <label>Nome da Loja</label>
+            <input type="text" id="cfg-store-name" required />
+            <label>Descrição Curta</label>
+            <input type="text" id="cfg-store-desc" required />
+            <label>Endereço Físico (para Mapa)</label>
+            <input type="text" id="cfg-store-address" required />
+            <div class="btn-group">
+              <button type="submit" class="btn-primary">Salvar Loja</button>
+              <button type="button" class="btn-secondary" onclick="openQrModal()">Gerar QR Code</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cadastrar / Editar Item -->
+        <div class="panel-box">
+          <h3 id="item-form-title">Novo Produto ou Serviço</h3>
+          <form id="item-form" onsubmit="saveItem(event)" class="stack-form">
+            <input type="hidden" id="item-id" />
+            <div class="form-row">
+              <div>
+                <label>Tipo</label>
+                <select id="item-type">
+                  <option value="Produto">Produto</option>
+                  <option value="Serviço">Serviço</option>
+                </select>
+              </div>
+              <div>
+                <label>Estoque / Vagas</label>
+                <input type="number" id="item-stock" min="0" value="10" required />
+              </div>
+            </div>
+
+            <label>Título da Oferta</label>
+            <input type="text" id="item-title" placeholder="Ex: Combo Café + Pão de Queijo" required />
+
+            <div class="form-row">
+              <div>
+                <label>Preço Normal (R$)</label>
+                <input type="number" id="item-price-old" step="0.01" min="0" placeholder="25.00" required />
+              </div>
+              <div>
+                <label>Preço com Desconto (R$)</label>
+                <input type="number" id="item-price-new" step="0.01" min="0" placeholder="17.90" required />
+              </div>
+            </div>
+
+            <label>Foto (URL ou Arquivo do Tablet)</label>
+            <input type="url" id="item-img-url" placeholder="https://..." />
+            <input type="file" id="item-img-file" accept="image/*" />
+
+            <div class="btn-group">
+              <button type="submit" onclick="document.getElementById('item-status-target').value='published'" class="btn-primary">Publicar Oferta</button>
+              <button type="submit" onclick="document.getElementById('item-status-target').value='draft'" class="btn-secondary">Salvar Rascunho</button>
+              <button type="button" class="btn-outline-sm" onclick="resetItemForm()">Limpar</button>
+            </div>
+            <input type="hidden" id="item-status-target" value="published" />
+          </form>
+        </div>
+      </div>
+
+      <!-- Lista de Gestão do Vendedor -->
+      <div class="panel-box">
+        <h3>Meus Itens Publicados & Rascunhos</h3>
+        <div id="seller-items-list" class="seller-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MINHA CONTA ==================== -->
+    <section id="view-conta" class="view">
+      <div class="grid-2col">
+        <div class="panel-box">
+          <h3>Acesso Rápido Google / Gmail</h3>
+          <p class="muted">Conecte seu e-mail Gmail para preencher automaticamente seus dados em reservas e avaliações.</p>
+          <div class="stack-form">
+            <input type="text" id="google-name" placeholder="Seu Nome Completo" />
+            <input type="email" id="google-email" placeholder="seuemail@gmail.com" />
+            <button class="btn-google" onclick="loginWithGoogle()">Conectar com Google / Gmail</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Cadastro / Login com E-mail e Senha</h3>
+          <form onsubmit="loginOrRegister(event)" class="stack-form">
+            <input type="text" id="auth-name" placeholder="Nome (obrigatório para novo cadastro)" />
+            <input type="email" id="auth-email" placeholder="E-mail" required />
+            <input type="password" id="auth-pass" placeholder="Senha" required />
+            <div class="btn-group">
+              <button type="submit" onclick="setAuthMode('login')" class="btn-primary">Entrar</button>
+              <button type="submit" onclick="setAuthMode('register')" class="btn-secondary">Criar Conta</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel-box" id="logged-account-box" style="display:none;">
+        <div class="section-header">
+          <div>
+            <h3 id="acc-display-name">Usuário</h3>
+            <p id="acc-display-email" class="muted"></p>
+          </div>
+          <button class="btn-danger" onclick="logoutUser()">Sair da Conta</button>
+        </div>
+        <h4>Meus Códigos de Retirada (4 dígitos)</h4>
+        <div id="user-orders-list" class="orders-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PAINEL ADMINISTRATIVO ==================== -->
+    <section id="view-admin" class="view">
+      <div id="admin-lock-screen" class="panel-box admin-lock">
+        <h3>Acesso Administrativo Restrito</h3>
+        <p class="muted">Digite a senha administrativa para liberar métricas, financeiro e controle das mini-lojas.</p>
+        <form onsubmit="unlockAdmin(event)" class="lock-form">
+          <input type="password" id="admin-pass-input" placeholder="Senha Admin" required />
+          <button type="submit" class="btn-primary">Desbloquear Painel</button>
+        </form>
+        <p id="admin-lock-msg" class="error-text"></p>
+      </div>
+
+      <div id="admin-dashboard" style="display:none;">
+        <div class="section-header">
+          <h2>Painel Administrativo — ClubeLocal Brasil</h2>
+          <button class="btn-outline-sm" onclick="lockAdmin()">Bloquear Painel</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>Volume Movimentado</span>
+            <strong id="kpi-revenue">R$ 0,00</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Pedidos / Códigos</span>
+            <strong id="kpi-orders">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Publicados / Rascunhos</span>
+            <strong id="kpi-items">0 / 0</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Estoque Total</span>
+            <strong id="kpi-stock">0</strong>
+          </div>
+        </div>
+
+        <!-- Cliques Individuais por Mini-Loja -->
+        <div class="panel-box">
+          <div class="section-header">
+            <h3>Cliques Individuais por Mini-Loja</h3>
+            <button class="btn-danger-sm" onclick="resetStoreClicks()">Zerar Cliques</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card mini">
+              <span>Aberturas da Mini-Loja</span>
+              <strong id="clk-store-views">0</strong>
+            </div>
+            <div class="kpi-card mini">
+              <span>Cliques no Mapa / Local</span>
+              <strong id="clk-map">0</strong>
+            </div>
+            <div class="kpi-card mini">
+              <span>Interações na Vitrine</span>
+              <strong id="clk-vitrine">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alterar Senha Admin -->
+        <div class="panel-box">
+          <h3>Alterar Senha Administrativa</h3>
+          <form onsubmit="changeAdminPassword(event)" class="form-row">
+            <input type="password" id="new-admin-pass" placeholder="Nova senha (mínimo 6 caracteres)" minlength="6" required />
+            <button type="submit" class="btn-secondary">Atualizar Senha</button>
+          </form>
+        </div>
+
+        <!-- Log Completo -->
+        <div class="panel-box">
+          <h3>Log Completo de Atividades & Pedidos</h3>
+          <div id="admin-logs" class="logs-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: PAGAMENTO / RESERVA ==================== -->
+  <div id="checkout-modal" class="modal">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 id="modal-item-title">Reservar Oferta</h3>
+        <button class="close-btn" onclick="closeModal('checkout-modal')">✕</button>
+      </div>
+      <p id="modal-item-price" class="price-highlight"></p>
+      <form onsubmit="confirmCheckout(event)" class="stack-form">
+        <input type="text" id="chk-name" placeholder="Seu Nome" required />
+        <input type="email" id="chk-email" placeholder="Seu E-mail" required />
+        <label>Forma de Pagamento</label>
+        <select id="chk-method">
+          <option value="Pix Instantâneo">Pix Instantâneo</option>
+          <option value="Cartão de Crédito">Cartão de Crédito</option>
+          <option value="Pagar na Retirada">Pagar na Retirada</option>
+        </select>
+        <button type="submit" class="btn-primary">Confirmar e Gerar Código 4 Dígitos</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QR CODE ARTÍSTICO ==================== -->
+  <div id="qr-modal" class="modal">
+    <div class="modal-box center">
+      <div class="section-header">
+        <h3>QR Code da Mini-Loja</h3>
+        <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
+      </div>
+      <p id="qr-theme-label" class="pill-free">Tema: Rubi Neon</p>
+      <div class="qr-canvas-wrap">
+        <canvas id="qr-canvas" width="260" height="260"></canvas>
+      </div>
+      <p id="qr-url-text" class="muted small-url"></p>
+      <div class="btn-group center">
+        <button class="btn-secondary" onclick="randomizeQrTheme()">Trocar Estilo</button>
+        <button class="btn-primary" onclick="downloadQrPng()">Baixar PNG</button>
+        <button class="btn-outline-sm" onclick="copyStoreLink()">Copiar Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
